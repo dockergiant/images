@@ -18,7 +18,7 @@ jobs:
       - name: ui build
         working-directory: inspector
         run: scripts/ui
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version-file: inspector/go.mod
           cache-dependency-path: inspector/go.sum
