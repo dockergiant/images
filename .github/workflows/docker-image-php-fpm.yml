@@ -75,7 +75,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup crane
-        uses: imjasonh/setup-crane@v0.4
+        uses: imjasonh/setup-crane@v0.7
 
       - name: Determine registry base
         id: registry
@@ -467,13 +467,13 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -526,16 +526,16 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup crane
-        uses: imjasonh/setup-crane@v0.4
+        uses: imjasonh/setup-crane@v0.7
 
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -584,9 +584,10 @@ jobs:
 
   xdebug:
     name: PHP-FPM ${{ matrix.php_version }} + XDebug - Node ${{ matrix.node_version }}
-    needs: [prepare-matrix, php-node]
+    needs: [prepare-matrix, php-fpm, php-node]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.xdebug_matrix != '{"include":[]}' &&
       (needs.php-node.result == 'success' || needs.php-node.result == 'skipped')
@@ -603,13 +604,13 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -656,9 +657,10 @@ jobs:
 
   magento1:
     name: Magento 1 PHP-FPM ${{ matrix.php_version }} - Node ${{ matrix.node_version }}
-    needs: [prepare-matrix, php-node]
+    needs: [prepare-matrix, php-fpm, php-node]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.magento1_matrix != '{"include":[]}' &&
       (needs.php-node.result == 'success' || needs.php-node.result == 'skipped')
@@ -672,13 +674,13 @@ jobs:
       matrix: ${{ fromJson(needs.prepare-matrix.outputs.magento1_matrix) }}
     steps:
       - uses: actions/checkout@v6
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
         with:
           driver-opts: |
             image=moby/buildkit:v0.10.6
       - name: Login to Github Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -748,9 +750,10 @@ jobs:
   magento1-xdebug:
     name: Magento 1 PHP-FPM ${{ matrix.php_version }} + XDebug - Node ${{ matrix.node_version }}
     runs-on: ubuntu-latest
-    needs: [prepare-matrix, magento1]
+    needs: [prepare-matrix, php-fpm, php-node, magento1]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.magento1_xdebug_matrix != '{"include":[]}' &&
       (needs.magento1.result == 'success' || needs.magento1.result == 'skipped')
@@ -766,11 +769,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Login to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -848,9 +851,10 @@ jobs:
   magento2:
     name: Magento 2 PHP-FPM ${{ matrix.php_version }} - Node ${{ matrix.node_version }}
     runs-on: ubuntu-latest
-    needs: [prepare-matrix, php-node]
+    needs: [prepare-matrix, php-fpm, php-node]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.magento2_matrix != '{"include":[]}' &&
       (needs.php-node.result == 'success' || needs.php-node.result == 'skipped')
@@ -866,11 +870,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Setup QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
       - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
       - name: Login to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -944,9 +948,10 @@ jobs:
   magento2-xdebug:
     name: Magento 2 PHP-FPM ${{ matrix.php_version }} + XDebug - Node ${{ matrix.node_version }}
     runs-on: ubuntu-latest
-    needs: [prepare-matrix, magento2]
+    needs: [prepare-matrix, php-fpm, php-node, magento2]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.magento2_xdebug_matrix != '{"include":[]}' &&
       (needs.magento2.result == 'success' || needs.magento2.result == 'skipped')
@@ -960,13 +965,13 @@ jobs:
       matrix: ${{ fromJson(needs.prepare-matrix.outputs.magento2_xdebug_matrix) }}
     steps:
       - uses: actions/checkout@v6
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
         with:
           driver-opts: |
             image=moby/buildkit:v0.10.6
       - name: Login to Github Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -1041,9 +1046,10 @@ jobs:
   wordpress:
     name: Wordpress PHP-FPM ${{ matrix.php_version }} - Node ${{ matrix.node_version }}
     runs-on: ubuntu-latest
-    needs: [prepare-matrix, php-node]
+    needs: [prepare-matrix, php-fpm, php-node]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.wordpress_matrix != '{"include":[]}' &&
       (needs.php-node.result == 'success' || needs.php-node.result == 'skipped')
@@ -1057,13 +1063,13 @@ jobs:
       matrix: ${{ fromJson(needs.prepare-matrix.outputs.wordpress_matrix) }}
     steps:
       - uses: actions/checkout@v6
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
         with:
           driver-opts: |
             image=moby/buildkit:v0.10.6
       - name: Login to Github Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
@@ -1134,9 +1140,10 @@ jobs:
   wordpress-xdebug:
     name: Wordpress PHP-FPM ${{ matrix.php_version }} + XDebug - Node ${{ matrix.node_version }}
     runs-on: ubuntu-latest
-    needs: [prepare-matrix, wordpress]
+    needs: [prepare-matrix, php-fpm, php-node, wordpress]
     if: |
       always() && 
+      !contains(needs.*.result, 'failure') &&
       needs.prepare-matrix.outputs.build_needed == 'true' && 
       needs.prepare-matrix.outputs.wordpress_xdebug_matrix != '{"include":[]}' &&
       (needs.wordpress.result == 'success' || needs.wordpress.result == 'skipped')
@@ -1150,13 +1157,13 @@ jobs:
       matrix: ${{ fromJson(needs.prepare-matrix.outputs.wordpress_xdebug_matrix) }}
     steps:
       - uses: actions/checkout@v6
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
         with:
           driver-opts: |
             image=moby/buildkit:v0.10.6
       - name: Login to Github Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
